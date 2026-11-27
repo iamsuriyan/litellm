@@ -6,9 +6,9 @@ use super::{Admit, Authentication, Reason, Refused, head::TEAM_HEADER};
 
 /// Each caller the core hands back is matched by name, with no catch-all, so a caller the native
 /// host learns to serve does not compile here until it is named native or not. A credential the
-/// core did not authenticate is over the error's name, which for a JWT includes every decision
-/// that reads the model, since the core is not handed one before the body is read. A key a JWT
-/// maps to takes the key path, so its scope mappings are refused here.
+/// core did not authenticate is over the error's name. A JWT's body is read first, so the core
+/// decides on the model it names, and declines only a body that does not name one plainly. A key
+/// a JWT maps to takes the key path, so its scope mappings are refused here.
 /// With a customer claim mapped, Python resolves the customer a verified JWT names after auth, and
 /// applies that customer's budgets and models, which the native app does not.
 /// Only the JWT path reads the team header, and Python code after auth reads it beside a key, so a
