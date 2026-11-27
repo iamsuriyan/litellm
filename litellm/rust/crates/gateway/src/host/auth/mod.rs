@@ -49,7 +49,7 @@ pub use store::{Affiliations, AuthStore};
 
 /// The rows the native host hands the core: a key's, and a core record for each thing a caller
 /// belongs to. A JWT's team, membership and user are read, a team is picked by the model the
-/// request names, and a caller that holds a team or a user still goes to Python at admit. The
+/// request names, and a caller that holds a team or a user is served. The
 /// steps that read the other records decline. `Infallible` is a row this host has no record for,
 /// so no identity that needs one exists. The end user's record is empty for a request that names
 /// none.

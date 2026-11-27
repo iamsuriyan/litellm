@@ -13,7 +13,8 @@ use super::{Admit, Authentication, Reason, Refused, head::TEAM_HEADER};
 /// applies that customer's budgets and models, which the native app does not.
 /// Only the JWT path reads the team header, and Python code after auth reads it beside a key, so a
 /// key that sends one stays with Python, a key a JWT maps to included. A JWT whose caller belongs
-/// to a team or names a user stays with Python too, since the native spend log charges neither yet.
+/// to a team or names a user is served, since the host declined every team and user that holds
+/// what the native app does not honor when it read them.
 pub(super) fn caller(
     admit: &Admit,
     request: &Parts,
@@ -41,14 +42,7 @@ pub(super) fn caller(
             } => team_header()
                 .or_else(scope_mappings)
                 .or_else(|| customer_claims(admit)),
-            Credential::Jwt { .. } => customer_claims(admit).or_else(|| {
-                let holder = &caller.affiliation.holder;
-                let charged = holder
-                    .team()
-                    .map(|_| "team")
-                    .or_else(|| holder.user().map(|_| "user"))?;
-                Some(Reason::new(Refused::Credential, charged))
-            }),
+            Credential::Jwt { .. } => customer_claims(admit),
         },
         Err(error) => Some(Reason::new(
             Refused::Credential,
