@@ -337,6 +337,21 @@ async fn a_sign_in_that_links_its_own_id_is_the_entry_python_caches_for_the_row_
     );
 }
 
+/// A read before a sign-in finds the user the sign-in would link, and leaves the row unlinked.
+#[rstest]
+#[tokio::test(flavor = "multi_thread")]
+async fn a_user_found_for_a_sign_in_is_read_without_being_linked(#[future(awt)] users: Users) {
+    let sign_in = sign_in("created", Some("created"), None, false);
+
+    let found = users.database.found(&sign_in, Side::Read).await.unwrap();
+
+    let stored = stored_sso_user_id(users.postgres.pool(), "created").await;
+    assert_eq!(
+        (found.map(|user| user.user_id), stored),
+        (Some("created".to_owned()), None)
+    );
+}
+
 /// `full` holds `sso` and `full@example.com`, `created` holds neither, and `emailed` holds only
 /// `emailed@example.com`.
 #[rstest]

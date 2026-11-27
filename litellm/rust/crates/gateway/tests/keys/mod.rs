@@ -140,6 +140,17 @@ impl Held {
         statements.execute(self.postgres.pool()).await.unwrap();
     }
 
+    /// Every `LiteLLM_UserTable` row, each as an object of its columns.
+    pub async fn users(&self) -> Vec<Value> {
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "Fixture statements are outside the compile-checked query set"
+        )]
+        let rows =
+            sqlx::query_scalar(r#"SELECT to_jsonb(u) FROM "LiteLLM_UserTable" u ORDER BY user_id"#);
+        rows.fetch_all(self.postgres.pool()).await.unwrap()
+    }
+
     /// Where a config names this database, as `general_settings.database_url`.
     pub fn url(&self) -> &str {
         self.postgres.url()

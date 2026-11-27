@@ -205,7 +205,8 @@ impl Admit {
     /// and a larger body is sent on unread for the native limit or Python to refuse. The checks still run in the same order, so a JWT
     /// the core refuses goes to Python over that refusal whatever its body holds. A request the proxy's allowlists
     /// leave out is admitted as sent, before its caller or body is read, as Python refuses it before
-    /// it reads either, and `middleware::request_allowlist` refuses it in the native app.
+    /// it reads either, and `middleware::request_allowlist` refuses it in the native app. A sign-in the
+    /// caller's user owes is made last, so a request any check sends to Python has written nothing here.
     pub async fn admit(
         self: Arc<Self>,
         request: Request,
@@ -256,6 +257,12 @@ impl Admit {
                 .or_else(|| token_estimate(caller, parts.uri.path(), &mut fields))
         });
         if let Some(reason) = over_its_caller {
+            return Err(refused(parts, body, reason));
+        }
+        if let Some(owed) = authenticated.as_ref().ok().and_then(host::auth::owed)
+            && !Box::pin(owed.settle()).await
+        {
+            let reason = Reason::new(Refused::Credential, "sign_in");
             return Err(refused(parts, body, reason));
         }
         parts.extensions.insert(JsonObject(fields));
